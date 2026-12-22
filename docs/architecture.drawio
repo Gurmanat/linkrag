@@ -1,0 +1,57 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="LinkRAG architecture" id="linkrag-arch">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1100" pageHeight="700">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="api_box" value="FastAPI app (backend/app/main.py)&#xa;CORS (CORS_ORIGINS) · GET /health (static) · lifespan: init_db()" style="rounded=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="60" width="440" height="330" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="browser" value="React SPA (Vite :5173)&#xa;App.tsx state · api.ts fetch client&#xa;Firebase JS SDK" style="rounded=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="190" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="fb" value="Firebase Auth / Google&#xa;(sign-in, ID tokens, public certs)" style="rounded=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="180" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="auth" value="auth.py&#xa;get_principal: Bearer → verify_id_token&#xa;or X-Guest-Mode → guest:&lt;salted IP hash&gt;" style="rounded=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="300" y="110" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="rl" value="rate_limit.py&#xa;Lua sliding window (ZSET)&#xa;+ guest daily counter" style="rounded=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="510" y="110" width="190" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="links" value="routers/links.py&#xa;POST/GET/DELETE /links&#xa;GET /{code} (307, cache-aside,&#xa;background click log)" style="rounded=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="230" width="190" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="rag" value="routers/rag.py&#xa;POST /rag/ingest · POST /rag/query&#xa;SSRF-safe fetch, chunking,&#xa;embed, retrieve, generate" style="rounded=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="510" y="230" width="190" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="redis" value="Redis 7 (:6379)&#xa;rl:* limiter keys · l:{code} cache" style="shape=cylinder3;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="820" y="90" width="180" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="pg" value="Postgres 16 + pgvector (:5432)&#xa;links · clicks · documents · chunks&#xa;(vector(768), HNSW cosine)" style="shape=cylinder3;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="820" y="220" width="180" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="gem" value="Gemini API&#xa;gemini-embedding-001 · gemini-2.5-flash" style="rounded=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="370" width="180" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="web" value="Public web&#xa;(URL ingest targets)" style="rounded=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="510" y="450" width="190" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" value="HTTP/JSON&#xa;Bearer or X-Guest-Mode" style="endArrow=classic;html=1;" edge="1" parent="1" source="browser" target="api_box"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="signInWithPopup / getIdToken" style="endArrow=classic;html=1;" edge="1" parent="1" source="browser" target="fb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="verify_id_token" style="endArrow=classic;html=1;" edge="1" parent="1" source="auth" target="fb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="EVAL Lua / INCR" style="endArrow=classic;html=1;" edge="1" parent="1" source="rl" target="redis"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="GET/SET/DEL l:{code}" style="endArrow=classic;html=1;" edge="1" parent="1" source="links" target="redis"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="SQLAlchemy / psycopg" style="endArrow=classic;html=1;" edge="1" parent="1" source="links" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="insert docs/chunks,&#xa;cosine top-k" style="endArrow=classic;html=1;" edge="1" parent="1" source="rag" target="pg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="embed_content / generate_content" style="endArrow=classic;html=1;" edge="1" parent="1" source="rag" target="gem"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="validated-IP GET (no redirects followed blindly)" style="endArrow=classic;html=1;" edge="1" parent="1" source="rag" target="web"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
