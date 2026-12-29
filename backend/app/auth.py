@@ -1,3 +1,4 @@
+import json
 import hashlib
 from dataclasses import dataclass
 
@@ -19,7 +20,7 @@ def _init() -> None:
     try:
         firebase_admin.get_app()
     except ValueError:
-        cred = credentials.Certificate(settings.firebase_credentials) if settings.firebase_credentials else None
+        cred = credentials.Certificate(json.loads(settings.firebase_credentials) if settings.firebase_credentials.startswith("{") else settings.firebase_credentials) if settings.firebase_credentials else None
         opts = {"projectId": settings.firebase_project_id} if settings.firebase_project_id else None
         firebase_admin.initialize_app(cred, opts)
 
